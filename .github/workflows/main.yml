@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build Capacitor Android APK
 
 on:
   push:
@@ -15,20 +15,34 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
       - name: Set up JDK 17
         uses: actions/setup-java@v5
         with:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
+      - name: Install dependencies
+        run: npm install
+
+      - name: Add and Sync Android platform
+        run: |
+          npm install @capacitor/android
+          npx cap add android
+          npx cap sync android
 
       - name: Build Debug APK
-        run: ./gradlew assembleDebug
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: app-debug
-          path: gym-android-project/app/build/outputs/apk/debug/app-debug.apk
+          path: gym-android-project/android/app/build/outputs/apk/debug/app-debug.apk
